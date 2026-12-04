@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>가정 세미나 Q&amp;A — 질문 남기기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans KR", "Pretendard", -apple-system, "Malgun Gothic", sans-serif;
+    background: #fdf8f2; color: #1f2937; min-height: 100vh;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 12px 12px 32px; }
+  @media (min-width: 640px) { .wrap { padding: 28px 20px 48px; } }
+  .card { background: #fff; border-radius: 20px; padding: 22px 20px 20px; box-shadow: 0 8px 30px rgba(120, 84, 40, .10); border: 1px solid #f3e7d7; }
+  @media (min-width: 640px) { .card { padding: 30px 28px 26px; } }
+  h1 { font-size: 21px; line-height: 1.45; font-weight: 900; letter-spacing: -0.01em; color: #7c2d12; }
+  @media (min-width: 640px) { h1 { font-size: 24px; } }
+  .intro { margin-top: 14px; font-size: 15.5px; line-height: 1.7; color: #374151; }
+  .helper { margin-top: 10px; font-size: 13.5px; line-height: 1.65; color: #6b7280; }
+  .notes { margin-top: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.7; color: #64748b; }
+  label.q-label { display: block; margin-top: 22px; font-weight: 700; font-size: 15px; }
+  textarea {
+    width: 100%; margin-top: 8px; min-height: 150px; resize: vertical;
+    font-family: inherit; font-size: 16px; line-height: 1.6; padding: 14px;
+    border: 1.5px solid #e5e7eb; border-radius: 14px; background: #fffbeb33; outline: none;
+  }
+  textarea:focus { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,.15); }
+  .counter { text-align: right; font-size: 12.5px; color: #9ca3af; margin-top: 6px; }
+  .cat-label { margin-top: 18px; font-weight: 700; font-size: 15px; }
+  .cat-label span { font-weight: 400; color: #9ca3af; font-size: 13px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .pill {
+    font-family: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer;
+    padding: 9px 16px; border-radius: 999px; border: 1.5px solid #e5e7eb; background: #fff; color: #374151;
+    min-height: 44px;
+  }
+  .pill[aria-pressed="true"] { background: #d97706; border-color: #d97706; color: #fff; font-weight: 700; }
+  .submit-bar { position: sticky; bottom: 12px; margin-top: 22px; }
+  button.submit {
+    width: 100%; font-family: inherit; font-size: 17px; font-weight: 900; cursor: pointer;
+    background: #d97706; color: #fff; border: none; border-radius: 14px; padding: 16px;
+    min-height: 56px; box-shadow: 0 6px 18px rgba(217,119,6,.35);
+  }
+  button.submit:disabled { opacity: .55; cursor: default; }
+  .error { display: none; margin-top: 12px; color: #b91c1c; font-size: 14px; }
+  .success { display: none; margin-top: 18px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 14px; padding: 16px; text-align: center; }
+  .success .msg { font-weight: 700; font-size: 16px; }
+  .success button {
+    margin-top: 12px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    background: #059669; color: #fff; border: none; border-radius: 999px; padding: 10px 20px; min-height: 44px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>[가정 세미나 Q&amp;A] 예배의 회복, 가정의 회복 &quot;무엇이든 물어보세요!&quot;</h1>
+    <p class="intro">오늘 세미나 말씀 중 우리 가정에 적용하며 고민되는 부분이나, 평소 신앙·부부·일상생활신앙·자녀 양육과 관련해 노진준 목사님께 여쭙고 싶었던 질문을 자유롭게 남겨주세요.</p>
+    <p class="helper">*설명: 구체적인 상황이나 고민을 편하게 적어주세요. (예: 바쁜 일터에서 그리스도인으로 영향력을 끼치는 현실적인 방법이 궁금합니다.)</p>
+    <div class="notes">
+      **모든 질문은 익명으로 진행됩니다.<br>
+      ***시간 관계상 비슷한 주제의 질문들은 하나로 묶어 함께 나눕니다.<br>
+      사전에 올려주신 질문과 현장 질문을 중심으로 Q&amp;A 시간이 진행됩니다.
+    </div>
+
+    <form id="form" novalidate>
+      <label class="q-label" for="text">질문을 입력해 주세요</label>
+      <textarea id="text" maxlength="500" placeholder="궁금하신 점을 편하게 적어주세요." required></textarea>
+      <div class="counter"><span id="count">0</span> / 500</div>
+
+      <div class="cat-label">주제 선택 <span>(선택 사항)</span></div>
+      <div class="pills" id="pills">
+        <button type="button" class="pill" aria-pressed="false">신앙</button>
+        <button type="button" class="pill" aria-pressed="false">부부</button>
+        <button type="button" class="pill" aria-pressed="false">일상생활신앙</button>
+        <button type="button" class="pill" aria-pressed="false">자녀 양육</button>
+        <button type="button" class="pill" aria-pressed="false">기타</button>
+      </div>
+
+      <p class="error" id="error">질문을 입력해 주세요.</p>
+
+      <div class="submit-bar">
+        <button type="submit" class="submit" id="submitBtn">질문 등록하기</button>
+      </div>
+    </form>
+
+    <div class="success" id="success">
+      <div class="msg">질문이 성공적으로 등록되었습니다!</div>
+      <button type="button" id="againBtn">다른 질문 남기기</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/qna.js"></script>
+<script>
+  var textarea = document.getElementById("text");
+  var count = document.getElementById("count");
+  var selectedCategory = "";
+  textarea.addEventListener("input", function () { count.textContent = textarea.value.length; });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".pill"), function (pill) {
+    pill.addEventListener("click", function () {
+      var was = pill.getAttribute("aria-pressed") === "true";
+      Array.prototype.forEach.call(document.querySelectorAll(".pill"), function (p) { p.setAttribute("aria-pressed", "false"); });
+      if (!was) { pill.setAttribute("aria-pressed", "true"); selectedCategory = pill.textContent.trim(); }
+      else { selectedCategory = ""; }
+    });
+  });
+
+  document.getElementById("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = textarea.value.trim();
+    var error = document.getElementById("error");
+    if (!text) { error.style.display = "block"; textarea.focus(); return; }
+    error.style.display = "none";
+    var btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    QnaStore.add(text.slice(0, 500), selectedCategory).then(function () {
+      textarea.value = ""; count.textContent = "0"; selectedCategory = "";
+      Array.prototype.forEach.call(document.querySelectorAll(".pill"), function (p) { p.setAttribute("aria-pressed", "false"); });
+      btn.disabled = false;
+      document.getElementById("success").style.display = "block";
+      document.getElementById("success").scrollIntoView({ behavior: "smooth", block: "center" });
+    }).catch(function () { btn.disabled = false; });
+  });
+
+  document.getElementById("againBtn").addEventListener("click", function () {
+    document.getElementById("success").style.display = "none";
+    textarea.focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+</script>
+</body>
+</html>

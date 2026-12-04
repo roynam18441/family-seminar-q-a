@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>가정 세미나 Q&amp;A — 메인 화면</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Noto Sans KR", "Pretendard", -apple-system, "Malgun Gothic", sans-serif;
+    background: #0b1220; color: #f8fafc; overflow: hidden;
+  }
+  /* 1920 x 640 stage screen: fill exactly one viewport height. */
+  .stage { height: 100vh; max-width: 1920px; margin: 0 auto; display: flex; flex-direction: column; padding: 28px 48px 24px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid rgba(148,163,184,.25); flex: 0 0 auto; }
+  h1 { font-size: 34px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  h1 .accent { color: #fbbf24; }
+  .counter {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px;
+    background: #f59e0b; color: #111827; font-weight: 900; font-size: 24px;
+    padding: 10px 22px; border-radius: 999px;
+  }
+  .counter .dot { width: 12px; height: 12px; border-radius: 50%; background: #111827; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  main { flex: 1 1 auto; overflow-y: auto; padding-top: 22px; scrollbar-width: thin; scrollbar-color: rgba(148,163,184,.4) transparent; }
+  main::-webkit-scrollbar { width: 6px; }
+  main::-webkit-scrollbar-thumb { background: rgba(148,163,184,.4); border-radius: 3px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1600px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  .card {
+    background: #111c33; border: 1px solid rgba(148,163,184,.22); border-radius: 18px;
+    padding: 22px 24px; cursor: pointer; min-height: 132px; display: flex; flex-direction: column; gap: 12px;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: #f59e0b; }
+  .card.new { animation: arrive .55s ease; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+  .card .meta { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #94a3b8; }
+  .tag { background: rgba(245,158,11,.16); color: #fbbf24; font-weight: 700; font-size: 14px; padding: 3px 12px; border-radius: 999px; }
+  .card .text { font-size: 22px; line-height: 1.5; font-weight: 500; word-break: keep-all; overflow-wrap: anywhere; }
+  .empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #94a3b8; font-weight: 500; }
+  /* Spotlight / focus mode */
+  .spotlight { display: none; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px 60px; gap: 22px; }
+  .spotlight.on { display: flex; }
+  .spotlight .tag { font-size: 18px; padding: 6px 18px; }
+  .spotlight .big { font-size: 44px; line-height: 1.45; font-weight: 700; max-width: 1500px; word-break: keep-all; overflow-wrap: anywhere; }
+  .spotlight .when { color: #94a3b8; font-size: 18px; }
+  .spot-nav { display: flex; gap: 14px; }
+  .spot-nav button {
+    font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
+    background: #1e293b; color: #f8fafc; border: 1px solid rgba(148,163,184,.35);
+    padding: 10px 26px; border-radius: 999px;
+  }
+  .spot-nav button:hover { border-color: #f59e0b; color: #fbbf24; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <h1>[가정 세미나 Q&amp;A] 예배의 회복, 가정의 회복 <span class="accent">&quot;무엇이든 물어보세요!&quot;</span></h1>
+    <div class="counter"><span class="dot"></span><span id="count">0</span>개의 질문</div>
+  </header>
+
+  <main id="gridWrap">
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">아직 등록된 질문이 없습니다</div>
+  </main>
+
+  <section class="spotlight" id="spotlight" aria-live="polite">
+    <span class="tag" id="spotTag" style="display:none"></span>
+    <div class="big" id="spotText"></div>
+    <div class="when" id="spotWhen"></div>
+    <div class="spot-nav">
+      <button type="button" id="prevBtn">← 이전 질문</button>
+      <button type="button" id="backBtn">전체 질문 보기</button>
+      <button type="button" id="nextBtn">다음 질문 →</button>
+    </div>
+  </section>
+</div>
+
+<script src="/assets/qna.js"></script>
+<script>
+  var grid = document.getElementById("grid");
+  var emptyEl = document.getElementById("empty");
+  var gridWrap = document.getElementById("gridWrap");
+  var spot = document.getElementById("spotlight");
+  var countEl = document.getElementById("count");
+  var questions = [];
+  var knownIds = {};
+  var firstLoad = true;
+  var spotIndex = -1;
+
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function render() {
+    countEl.textContent = questions.length;
+    emptyEl.style.display = questions.length ? "none" : "flex";
+    grid.innerHTML = questions.map(function (q, i) {
+      var isNew = !firstLoad && !knownIds[q.id];
+      return '<article class="card' + (isNew ? " new" : "") + '" data-i="' + i + '">' +
+        '<div class="meta">' + (q.category ? '<span class="tag">' + esc(q.category) + "</span>" : "") +
+        "<span>" + fmtTime(q.created_at) + "</span></div>" +
+        '<div class="text">' + esc(q.text) + "</div></article>";
+    }).join("");
+    Array.prototype.forEach.call(grid.querySelectorAll(".card"), function (el) {
+      el.addEventListener("click", function () { openSpotlight(parseInt(el.getAttribute("data-i"), 10)); });
+    });
+    questions.forEach(function (q) { knownIds[q.id] = true; });
+    firstLoad = false;
+    if (spotIndex >= 0) {
+      if (!questions.length) closeSpotlight();
+      else { spotIndex = Math.min(spotIndex, questions.length - 1); fillSpotlight(); }
+    }
+  }
+
+  function openSpotlight(i) {
+    spotIndex = i;
+    gridWrap.style.display = "none";
+    spot.classList.add("on");
+    fillSpotlight();
+  }
+  function closeSpotlight() {
+    spotIndex = -1;
+    spot.classList.remove("on");
+    gridWrap.style.display = "";
+  }
+  function fillSpotlight() {
+    var q = questions[spotIndex];
+    if (!q) return;
+    var tag = document.getElementById("spotTag");
+    if (q.category) { tag.style.display = ""; tag.textContent = q.category; } else { tag.style.display = "none"; }
+    document.getElementById("spotText").textContent = q.text;
+    document.getElementById("spotWhen").textContent = (spotIndex + 1) + " / " + questions.length + " · " + fmtTime(q.created_at);
+  }
+  document.getElementById("backBtn").addEventListener("click", closeSpotlight);
+  document.getElementById("prevBtn").addEventListener("click", function () {
+    if (questions.length) { spotIndex = (spotIndex - 1 + questions.length) % questions.length; fillSpotlight(); }
+  });
+  document.getElementById("nextBtn").addEventListener("click", function () {
+    if (questions.length) { spotIndex = (spotIndex + 1) % questions.length; fillSpotlight(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (spotIndex < 0) return;
+    if (e.key === "Escape") closeSpotlight();
+    if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
+    if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
+  });
+
+  function refresh() {
+    QnaStore.list().then(function (rows) { questions = rows; render(); }).catch(function () {});
+  }
+  refresh();
+  setInterval(refresh, 2000);
+</script>
+</body>
+</html>
