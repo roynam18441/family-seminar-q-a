@@ -42,6 +42,11 @@
   @keyframes arrive { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
   .card .meta { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #94a3b8; }
   .tag { background: rgba(245,158,11,.16); color: #fbbf24; font-weight: 700; font-size: 14px; padding: 3px 12px; border-radius: 999px; }
+  .tag.cat-faith { background: rgba(245,158,11,.18); color: #fbbf24; }
+  .tag.cat-couple { background: rgba(244,63,94,.18); color: #fda4af; }
+  .tag.cat-daily { background: rgba(16,185,129,.18); color: #6ee7b7; }
+  .tag.cat-kids { background: rgba(56,189,248,.18); color: #7dd3fc; }
+  .tag.cat-etc { background: rgba(167,139,250,.20); color: #c4b5fd; }
   .card .text { font-size: 22px; line-height: 1.5; font-weight: 500; word-break: keep-all; overflow-wrap: anywhere; }
   .empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #94a3b8; font-weight: 500; }
   /* Spotlight / focus mode */
@@ -74,7 +79,6 @@
   <section class="spotlight" id="spotlight" aria-live="polite">
     <span class="tag" id="spotTag" style="display:none"></span>
     <div class="big" id="spotText"></div>
-    <div class="when" id="spotWhen"></div>
     <div class="spot-nav">
       <button type="button" id="prevBtn">← 이전 질문</button>
       <button type="button" id="backBtn">전체 질문 보기</button>
@@ -95,9 +99,12 @@
   var firstLoad = true;
   var spotIndex = -1;
 
-  function fmtTime(ts) {
-    var d = new Date(ts);
-    return d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+  function tagClass(cat) {
+    if (cat === "신앙") return "cat-faith";
+    if (cat === "부부") return "cat-couple";
+    if (cat === "일상생활신앙") return "cat-daily";
+    if (cat === "자녀 양육") return "cat-kids";
+    return "cat-etc";
   }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -111,8 +118,7 @@
     grid.innerHTML = questions.map(function (q, i) {
       var isNew = !firstLoad && !knownIds[q.id];
       return '<article class="card' + (isNew ? " new" : "") + '" data-i="' + i + '">' +
-        '<div class="meta">' + (q.category ? '<span class="tag">' + esc(q.category) + "</span>" : "") +
-        "<span>" + fmtTime(q.created_at) + "</span></div>" +
+        '<div class="meta">' + (q.category ? '<span class="tag ' + tagClass(q.category) + '">' + esc(q.category) + "</span>" : "") + "</div>" +
         '<div class="text">' + esc(q.text) + "</div></article>";
     }).join("");
     Array.prototype.forEach.call(grid.querySelectorAll(".card"), function (el) {
@@ -141,9 +147,8 @@
     var q = questions[spotIndex];
     if (!q) return;
     var tag = document.getElementById("spotTag");
-    if (q.category) { tag.style.display = ""; tag.textContent = q.category; } else { tag.style.display = "none"; }
+    if (q.category) { tag.style.display = ""; tag.textContent = q.category; tag.className = "tag " + tagClass(q.category); } else { tag.style.display = "none"; }
     document.getElementById("spotText").textContent = q.text;
-    document.getElementById("spotWhen").textContent = (spotIndex + 1) + " / " + questions.length + " · " + fmtTime(q.created_at);
   }
   document.getElementById("backBtn").addEventListener("click", closeSpotlight);
   document.getElementById("prevBtn").addEventListener("click", function () {

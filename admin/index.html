@@ -95,10 +95,6 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function fmtTime(ts) {
-    var d = new Date(ts);
-    return d.toLocaleString("ko-KR", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-  }
 
   function unlock() {
     document.getElementById("gate").style.display = "none";
@@ -130,8 +126,7 @@
     document.getElementById("empty").style.display = questions.length ? "none" : "block";
     document.getElementById("list").innerHTML = rows.map(function (item) {
       return '<div class="row"><div class="body"><div class="meta">' +
-        (item.category ? '<span class="tag">' + esc(item.category) + "</span>" : "") +
-        "<span>" + fmtTime(item.created_at) + "</span></div>" +
+        (item.category ? '<span class="tag">' + esc(item.category) + "</span>" : "") + "</div>" +
         '<div class="text">' + esc(item.text) + "</div></div>" +
         '<button type="button" class="btn danger small" data-del="' + esc(item.id) + '">삭제</button></div>';
     }).join("");
