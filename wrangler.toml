@@ -1,17 +1,19 @@
 # Cloudflare configuration for the Family Seminar Q&A site.
-# Deployed as a Cloudflare Pages project connected to this GitHub repo.
-# The functions/ directory is picked up automatically by Pages.
+# Deployed as a Cloudflare Worker with static assets, connected to this
+# GitHub repo. The deploy command is `npx wrangler deploy`.
+# src/worker.js handles /api/questions against D1; every other path is
+# served from the static assets in the repo root.
 
 name = "family-seminar-q-a"
 compatibility_date = "2024-11-01"
-pages_build_output_dir = "."
+main = "src/worker.js"
 
-# D1 database binding — the Pages Function in functions/api/questions.js
-# reads the database through the `DB` binding.
-#
-# BEFORE DEPLOYING: replace the database_id below with the real ID of the
-# D1 database you create (Cloudflare dashboard -> Workers & Pages -> D1,
-# or `wrangler d1 create family-seminar-db`). Keep binding = "DB" and
+[assets]
+directory = "."
+binding = "ASSETS"
+
+# D1 database binding — src/worker.js reads the database through the
+# `DB` binding. Keep binding = "DB" and
 # database_name = "family-seminar-db" unless you rename them everywhere.
 [[d1_databases]]
 binding = "DB"
