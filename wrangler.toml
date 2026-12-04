@@ -16,4 +16,4 @@ pages_build_output_dir = "."
 [[d1_databases]]
 binding = "DB"
 database_name = "family-seminar-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "fd8adb08-a3d2-41b5-a107-073bdbf374b6"
